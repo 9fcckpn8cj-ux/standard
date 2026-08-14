@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>The Phantom Standard</title>
+
+<!-- PWA / iOS home screen -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Phantom">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icon-120.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icon-32.png" class="brand-mark" alt="">
+        <span id="topbarTitle">Today</span>
+      </div>
+      <div class="streak-chip" id="streakChip">
+        <span class="flame">●</span><span id="streakChipCount">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="content">
+
+    <!-- ================================================= TAB: TODAY ================================================= -->
+    <section id="tab-today" class="tab-panel active">
+
+      <div class="hero-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring-svg">
+            <circle cx="60" cy="60" r="52" class="ring-track"></circle>
+            <circle cx="60" cy="60" r="52" class="ring-progress" id="ringProgress"></circle>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-pct" id="ringPct">0%</span>
+            <span class="ring-label">today</span>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div class="phase-pill" id="phasePill">Phase I · Order</div>
+          <div class="day-label" id="dayLabel">Day 1 of 30</div>
+          <div class="streak-row">
+            <span class="dot" id="streakDot"></span>
+            <span id="streakText">0-day streak</span>
+          </div>
+        </div>
+      </div>
+
+      <blockquote class="declaration-strip" id="declarationStrip">Set your declaration in the Standard tab.</blockquote>
+
+      <div id="todayChecklist"><!-- rendered by app.js, phase-aware --></div>
+
+      <div class="card" id="periodicReviewBanner" style="display:none;">
+        <div class="banner-row">
+          <div>
+            <div class="banner-title" id="periodicReviewTitle">Week Review Unlocked</div>
+            <div class="banner-sub">Take five minutes before moving forward.</div>
+          </div>
+          <button class="btn btn-gold" id="openPeriodicReview">Open</button>
+        </div>
+      </div>
+
+      <div class="card review-card">
+        <h3>Evening Review</h3>
+        <div class="field">
+          <label>What did I complete today?</label>
+          <textarea id="reviewCompleted" rows="2" placeholder="Be specific..."></textarea>
+        </div>
+        <div class="field">
+          <label>Where did I fall short of my standard?</label>
+          <textarea id="reviewShort" rows="2" placeholder="Observe, don't punish..."></textarea>
+        </div>
+        <div class="field">
+          <label>What is tomorrow's correction?</label>
+          <textarea id="reviewCorrection" rows="2" placeholder="One precise adjustment..."></textarea>
+        </div>
+      </div>
+
+      <div class="creed-line-card">
+        <div class="creed-kicker">Line of the Day</div>
+        <div class="creed-text" id="creedLine">—</div>
+      </div>
+
+    </section>
+
+    <!-- ================================================= TAB: STANDARD ================================================= -->
+    <section id="tab-standard" class="tab-panel">
+
+      <div class="card">
+        <h3>Personal Declaration</h3>
+        <p class="hint">Who are you becoming? Written once, revisited often.</p>
+        <textarea id="declarationInput" rows="4" placeholder="I am becoming a man who is calm, disciplined, capable, and reliable..."></textarea>
+        <button class="btn btn-dark full" id="saveDeclaration">Save Declaration</button>
+      </div>
+
+      <div class="card">
+        <h3>Five Non-Negotiables</h3>
+        <p class="hint">Concrete, daily, provable. Edit anytime as your phase changes.</p>
+        <div id="nonNegList"></div>
+        <button class="btn btn-dark full" id="saveNonNeg">Save Non-Negotiables</button>
+      </div>
+
+      <div class="card">
+        <h3>Phase &amp; Day</h3>
+        <p class="hint">Fully flexible — let the app advance automatically, or set it yourself.</p>
+
+        <div class="toggle-row">
+          <span>Auto-advance daily</span>
+          <label class="switch">
+            <input type="checkbox" id="autoAdvanceToggle">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="stepper-row" id="manualDayRow">
+          <span>Current day</span>
+          <div class="stepper">
+            <button class="stepper-btn" id="dayMinus">−</button>
+            <span class="stepper-value" id="dayValue">1</span>
+            <button class="stepper-btn" id="dayPlus">+</button>
+          </div>
+        </div>
+
+        <div class="phase-overview" id="phaseOverview"></div>
+
+        <button class="btn btn-outline full" id="newCycleBtn">Begin a New 30-Day Cycle</button>
+      </div>
+
+      <div class="card">
+        <h3>Competence Stack</h3>
+        <p class="hint">Defined in Phase III, but editable whenever clarity strikes.</p>
+        <div class="field">
+          <label>Core capability</label>
+          <input type="text" id="coreCapability" placeholder="e.g. Designing reliable data foundations for AI">
+        </div>
+        <div class="field">
+          <label>Two supporting capabilities</label>
+          <input type="text" id="supportCapability1" placeholder="Supporting capability 1">
+          <input type="text" id="supportCapability2" placeholder="Supporting capability 2" style="margin-top:8px;">
+        </div>
+        <div class="field">
+          <label>Concrete output by Day 21</label>
+          <textarea id="competenceOutput" rows="2" placeholder="What will exist, that didn't before?"></textarea>
+        </div>
+        <button class="btn btn-dark full" id="saveCompetence">Save</button>
+      </div>
+
+    </section>
+
+    <!-- ================================================= TAB: READ ================================================= -->
+    <section id="tab-read" class="tab-panel">
+
+      <div class="card">
+        <h3>Reading Companion</h3>
+        <p class="hint">10–15 minutes daily. One principle, one application, one action.</p>
+        <div id="bookList"></div>
+      </div>
+
+      <div class="card collapsible-card">
+        <button class="collapsible-trigger" data-target="portraitBody">
+          <span>The Unfinished Man — A Portrait</span>
+          <span class="chevron">⌄</span>
+        </button>
+        <div class="collapsible-body" id="portraitBody"><!-- injected by app.js --></div>
+      </div>
+
+      <div class="card collapsible-card">
+        <button class="collapsible-trigger" data-target="creedBody">
+          <span>The Creed</span>
+          <span class="chevron">⌄</span>
+        </button>
+        <div class="collapsible-body" id="creedBody"><!-- injected by app.js --></div>
+      </div>
+
+    </section>
+
+    <!-- ================================================= TAB: SHADOW ================================================= -->
+    <section id="tab-shadow" class="tab-panel">
+
+      <div class="card" id="shadowReminderCard" style="display:none;">
+        <div class="banner-row">
+          <div>
+            <div class="banner-title">Monthly Check Due</div>
+            <div class="banner-sub">It has been 30+ days since your last honest check.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>The Honest Check</h3>
+        <p class="hint">Private. Nothing here is judged — only noticed.</p>
+        <div id="shadowQuestions"></div>
+        <div class="check-result" id="shadowResult">
+          <span class="score" id="shadowScore">0 of 12</span>
+          <span id="shadowResultText">Check what's honestly been true this month.</span>
+        </div>
+        <button class="btn btn-dark full" id="saveShadowCheck">Save This Check</button>
+      </div>
+
+      <div class="card">
+        <h3>History</h3>
+        <div id="shadowHistory"><p class="hint">No checks recorded yet.</p></div>
+      </div>
+
+      <div class="card collapsible-card">
+        <button class="collapsible-trigger" data-target="shadowFormsBody">
+          <span>Six Ways It Curdles</span>
+          <span class="chevron">⌄</span>
+        </button>
+        <div class="collapsible-body" id="shadowFormsBody"><!-- injected by app.js --></div>
+      </div>
+
+      <div class="card collapsible-card">
+        <button class="collapsible-trigger" data-target="returnPathBody">
+          <span>The Return Path</span>
+          <span class="chevron">⌄</span>
+        </button>
+        <div class="collapsible-body" id="returnPathBody"><!-- injected by app.js --></div>
+      </div>
+
+    </section>
+
+    <!-- ================================================= TAB: SETTINGS ================================================= -->
+    <section id="tab-settings" class="tab-panel">
+
+      <div class="card">
+        <h3>Backup &amp; Restore</h3>
+        <p class="hint">Everything lives only on this device. Export regularly, especially before reinstalling or moving devices.</p>
+        <button class="btn btn-dark full" id="exportBtn">Export Backup (.json)</button>
+        <label class="btn btn-outline full file-btn" for="importInput">Import Backup</label>
+        <input type="file" id="importInput" accept="application/json" style="display:none;">
+      </div>
+
+      <div class="card">
+        <h3>Install on iPhone</h3>
+        <ol class="steps">
+          <li>Open this page in Safari (not Chrome).</li>
+          <li>Tap the Share icon at the bottom of the screen.</li>
+          <li>Scroll down and tap "Add to Home Screen."</li>
+          <li>Tap "Add" — the Phantom icon now opens like a real app, full screen, no browser bar.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>On Reminders</h3>
+        <p class="hint">Being honest: iPhone does not allow web apps to send background push notifications the way native apps do. The most reliable fix is not technical — set one native iPhone alarm or reminder for your chosen time, labeled "Open Phantom," and let the app itself handle everything from there.</p>
+      </div>
+
+      <div class="card">
+        <h3>Reset</h3>
+        <p class="hint">This clears every log, review, and check on this device. Export a backup first if in doubt.</p>
+        <button class="btn btn-danger full" id="resetBtn">Reset All Data</button>
+      </div>
+
+      <div class="card">
+        <h3>About</h3>
+        <p class="hint">The Phantom Standard · v1.0<br>All data is stored locally in this browser only. Nothing is uploaded, tracked, or shared.</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============ BOTTOM TAB BAR ============ -->
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="today">
+      <svg viewBox="0 0 24 24" class="tab-icon"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="tab-btn" data-tab="standard">
+      <svg viewBox="0 0 24 24" class="tab-icon"><rect x="4" y="3.5" width="16" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="7.5" y1="8" x2="16.5" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="7.5" y1="12" x2="16.5" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="7.5" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>Standard</span>
+    </button>
+    <button class="tab-btn" data-tab="read">
+      <svg viewBox="0 0 24 24" class="tab-icon"><path d="M4 5.5c2.2-1.1 5-1.1 8 0v14c-3-1.1-5.8-1.1-8 0v-14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 5.5c-2.2-1.1-5-1.1-8 0v14c3-1.1 5.8-1.1 8 0v-14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Read</span>
+    </button>
+    <button class="tab-btn" data-tab="shadow">
+      <svg viewBox="0 0 24 24" class="tab-icon"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+      <span>Shadow</span>
+    </button>
+    <button class="tab-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24" class="tab-icon"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M17.7 6.3l-1.5 1.5M7.8 16.2l-1.5 1.5M17.7 17.7l-1.5-1.5M7.8 7.8L6.3 6.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
